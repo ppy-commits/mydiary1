@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>女性日記</title>
+
+  <!-- iPhone PWA 設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="女性日記">
+  <meta name="theme-color" content="#FFF0F5">
+
+  <!-- 備用 SVG 圖示（頁面載入後會由 Canvas 自動替換為高畫質 180x180 PNG） -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='36' fill='%23FFD6E0'/><text x='90' y='158' font-size='30' font-weight='bold' text-anchor='middle' fill='%234A2C1C'>女性日記</text></svg>">
+  <link id="favIcon" rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='36' fill='%23FFD6E0'/></svg>">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sakura: {
+              50: '#FFF8FA',
+              100: '#FFF0F5',
+              200: '#FFE0EB',
+              300: '#FFB6C1',
+              400: '#FF8DA1',
+              500: '#F46B84',
+              600: '#D94E6A',
+              text: '#4A2C1C',
+              muted: '#856256'
+            },
+            lavender: '#E8E0F8',
+            lavenderText: '#6A4FA3',
+            water: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              300: '#7DD3FC',
+              400: '#38BDF8',
+              500: '#0EA5E9',
+              600: '#0284C7'
+            }
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang HK"', '"PingFang TC"', '"Noto Sans TC"', '"Microsoft JhengHei"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* iPhone 安全區域與柔和粉白背景 */
+    html, body {
+      background-color: #FFF0F5;
+      color: #4A2C1C;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      font-size: 16px;
+    }
+
+    .safe-top {
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+
+    .safe-bottom {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .main-content {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    /* 可愛三花貓動畫 */
+    @keyframes catBreathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.03, 0.98) translateY(2px); }
+    }
+
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(12deg); }
+    }
+
+    @keyframes earTwitchLeft {
+      0%, 90%, 100% { transform: rotate(0deg); }
+      93% { transform: rotate(-10deg); }
+      96% { transform: rotate(4deg); }
+    }
+
+    @keyframes earTwitchRight {
+      0%, 88%, 100% { transform: rotate(0deg); }
+      92% { transform: rotate(10deg); }
+      95% { transform: rotate(-4deg); }
+    }
+
+    @keyframes blink {
+      0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
+      48%, 98% { transform: scaleY(0.1); }
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.85); opacity: 0; }
+      25% { opacity: 1; }
+      80% { opacity: 0.95; }
+      100% { transform: translateY(-26px) scale(1.1); opacity: 0; }
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .anim-breathe {
+      transform-origin: center bottom;
+      animation: catBreathe 3.2s ease-in-out infinite;
+    }
+
+    .anim-tail {
+      transform-origin: 150px 148px;
+      animation: tailWag 2.6s ease-in-out infinite;
+    }
+
+    .anim-ear-l {
+      transform-origin: 65px 68px;
+      animation: earTwitchLeft 5s ease-in-out infinite;
+    }
+
+    .anim-ear-r {
+      transform-origin: 135px 68px;
+      animation: earTwitchRight 6s ease-in-out infinite;
+    }
+
+    .anim-blink {
+      transform-origin: center 91px;
+      animation: blink 4.5s ease-in-out infinite;
+    }
+
+    .anim-float-1 {
+      animation: floatUp 3s ease-in-out infinite;
+    }
+
+    .anim-float-2 {
+      animation: floatUp 3.5s ease-in-out 1.2s infinite;
+    }
+
+    .anim-pulse-heart {
+      transform-origin: center;
+      animation: softPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes dropSparkle {
+      0% { transform: scale(0.6) translateY(6px); opacity: 0; }
+      50% { transform: scale(1.15) translateY(-6px); opacity: 1; }
+      100% { transform: scale(0.9) translateY(-20px); opacity: 0; }
+    }
+
+    .anim-drop {
+      animation: dropSparkle 2s ease-in-out infinite;
+    }
+
+    /* 預測經期虛線框 */
+    .predicted-period {
+      border: 2px dashed #FF8DA1;
+      background-color: #FFF5F7;
+    }
+
+    /* 卡片與彈窗樣式 */
+    .soft-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 28px;
+      box-shadow: 0 8px 24px rgba(255, 141, 161, 0.16);
+      border: 1.5px solid #FFE4EC;
+    }
+
+    .modal-enter {
+      animation: modalFadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-sakura-200">
+
+  <!-- 頂部標題列 -->
+  <header class="safe-top px-5 pb-3 flex items-center justify-between sticky top-0 z-20 bg-sakura-100/90 backdrop-blur-md max-w-md mx-auto">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🐾</span>
+      <h1 class="text-2xl font-extrabold text-sakura-text tracking-wide" id="headerTitle">女性日記</h1>
+    </div>
+    <button onclick="openInstallModal()" class="text-sm font-bold bg-white text-sakura-600 px-3.5 py-2 rounded-full border border-sakura-200 shadow-sm active:scale-95 transition">
+      加入主畫面
+    </button>
+  </header>
+
+  <!-- 主要內容容器 -->
+  <main class="main-content max-w-md mx-auto px-4 space-y-4">
+
+    <!-- ===== 分頁 1：首頁（今日） ===== -->
+    <section id="tab-home" class="space-y-4">
+
+      <!-- 三花貓咪互動與倒數主卡片 -->
+      <div class="soft-card p-5 text-center relative overflow-hidden">
+        <!-- 當前階段標籤 -->
+        <div id="phaseBadge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-base font-bold mb-1 bg-sakura-200 text-sakura-600">
+          <span id="phaseName">🌸 安全期</span>
+        </div>
+
+        <!-- 可愛三花貓 SVG 動畫區（暖米白臉、芥末黃左耳與琥珀棕縫線邊、深巧克力棕右耳） -->
+        <div class="w-56 h-48 mx-auto -my-1 relative select-none">
+          <svg viewBox="0 0 200 185" class="w-full h-full overflow-visible">
+            <!-- 背景漂浮元素（由 JS 切換） -->
+            <g id="catFloatingElements"></g>
+
+            <!-- 貓咪整體呼吸 -->
+            <g class="anim-breathe">
+              <!-- 三花尾巴 -->
+              <g class="anim-tail">
+                <path d="M148,152 Q182,145 182,118 Q182,102 168,108 Q160,112 164,126 Q167,138 146,144" fill="#E0A948" stroke="#4A2C1C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M162,114 Q170,104 179,112 Q184,120 176,130 Q168,125 162,114 Z" fill="#6A422C"/>
+                <path d="M158,136 Q168,132 174,140 L166,147 Q159,143 158,136 Z" fill="#F2EBD9" opacity="0.9"/>
+              </g>
+
+              <!-- 圓滾滾米白身體 -->
+              <ellipse cx="100" cy="148" rx="54" ry="34" fill="#F2EBD9" stroke="#4A2C1C" stroke-width="3.5"/>
+              <path d="M132,126 Q152,135 148,156 Q134,158 128,144 Q124,132 132,126 Z" fill="#6A422C" opacity="0.9"/>
+              <path d="M52,138 Q64,128 72,142 Q68,156 54,158 Q46,150 52,138 Z" fill="#E0A948" opacity="0.9"/>
+              <ellipse cx="100" cy="154" rx="28" ry="18" fill="#FAF6EC"/>
+
+              <!-- 左耳（暖芥末黃 + 琥珀棕縫線邊） -->
+              <g class="anim-ear-l">
+                <path d="M54,78 L46,32 L86,56 Z" fill="#E0A948" stroke="#9A5F1C" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M56,74 L49,38 L82,56" fill="none" stroke="#9A5F1C" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
+              </g>
+
+              <!-- 右耳（深巧克力棕 + 深褐描邊） -->
+              <g class="anim-ear-r">
+                <path d="M146,78 L154,32 L114,56 Z" fill="#6A422C" stroke="#4A2C1C" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M144,74 L151,38 L118,56" fill="none" stroke="#4A2C1C" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
+              </g>
+
+              <!-- 溫暖米白圓臉 -->
+              <path d="M46,96 C46,60 72,48 100,48 C128,48 154,60 154,96 C154,128 130,140 100,140 C70,140 46,128 46,96 Z" fill="#F2EBD9" stroke="#4A2C1C" stroke-width="3.5"/>
+
+              <!-- 左額角芥末黃斑塊 + 琥珀棕縫線斜邊 -->
+              <path d="M48,88 C50,62 72,49 90,49 L52,92 Z" fill="#E0A948"/>
+              <path d="M48,88 C50,62 72,49 90,49" fill="none" stroke="#9A5F1C" stroke-width="3" stroke-linecap="round"/>
+              <line x1="51" y1="88" x2="88" y2="51" stroke="#9A5F1C" stroke-width="3.2" stroke-linecap="round"/>
+
+              <!-- 右額角深巧克力棕斑塊 -->
+              <path d="M152,88 C150,62 128,49 110,49 L148,92 Z" fill="#6A422C"/>
+              <path d="M152,88 C150,62 128,49 110,49" fill="none" stroke="#4A2C1C" stroke-width="3" stroke-linecap="round"/>
+              <line x1="149" y1="88" x2="112" y2="51" stroke="#4A2C1C" stroke-width="3.2" stroke-linecap="round"/>
+
+              <!-- 柔和腮紅 -->
+              <ellipse cx="66" cy="107" rx="10" ry="6" fill="#FFB6C1" opacity="0.6"/>
+              <ellipse cx="134" cy="107" rx="10" ry="6" fill="#FFB6C1" opacity="0.6"/>
+
+              <!-- 眼睛（由 JS 切換狀態表情） -->
+              <g id="catEyes"></g>
+
+              <!-- 倒三角鼻子與 W 形微笑嘴巴 -->
+              <polygon points="94,100 106,100 100,108" fill="#4A2C1C" stroke="#4A2C1C" stroke-width="1.5" stroke-linejoin="round"/>
+              <line x1="100" y1="107" x2="100" y2="113" stroke="#4A2C1C" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M88,113 Q94,121 100,113 Q106,121 112,113" fill="none" stroke="#4A2C1C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- 鬍鬚 -->
+              <g stroke="#4A2C1C" stroke-width="3.2" stroke-linecap="round">
+                <line x1="42" y1="101" x2="58" y2="104"/>
+                <line x1="40" y1="112" x2="57" y2="110"/>
+                <line x1="158" y1="101" x2="142" y2="104"/>
+                <line x1="160" y1="112" x2="143" y2="110"/>
+              </g>
+
+              <!-- 階段專屬小配件（熱水袋／蝴蝶結／小花） -->
+              <g id="catAccessories"></g>
+
+              <!-- 米白小手手 -->
+              <ellipse cx="72" cy="148" rx="13" ry="10" fill="#F2EBD9" stroke="#4A2C1C" stroke-width="3.2"/>
+              <ellipse cx="128" cy="148" rx="13" ry="10" fill="#F2EBD9" stroke="#4A2C1C" stroke-width="3.2"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 倒數天數與周期大字顯示 -->
+        <div class="mt-1 mb-3">
+          <p class="text-lg font-semibold text-sakura-muted" id="countdownLabel">距離下次月經還有</p>
+          <div class="flex items-baseline justify-center gap-1.5 my-1">
+            <span class="text-6xl font-extrabold text-sakura-600 tracking-tight" id="countdownNumber">--</span>
+            <span class="text-2xl font-bold text-sakura-text" id="countdownUnit">天</span>
+          </div>
+          <p class="text-base font-medium text-sakura-muted" id="nextPeriodDateText">預計日期：計算中</p>
+          <p class="text-sm font-bold text-sakura-500 mt-1" id="cycleDaySubLabel">目前為周期第 - 天</p>
+        </div>
+
+        <!-- 暖心小語氣泡 -->
+        <div class="bg-sakura-100 rounded-2xl p-3.5 text-left border border-sakura-200 flex items-start gap-2.5">
+          <span class="text-2xl shrink-0 mt-0.5">💬</span>
+          <p class="text-base leading-relaxed font-semibold text-sakura-text" id="catMessage">
+            喵嗚～歡迎回來！今天也要好好照顧自己喔！
+          </p>
+        </div>
+      </div>
+
+      <!-- 一鍵紀錄大按鈕 -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="quickTogglePeriod('start')" class="py-4 px-3 rounded-3xl bg-sakura-400 hover:bg-sakura-500 text-white font-bold text-xl shadow-md shadow-sakura-300/50 active:scale-95 transition flex flex-col items-center justify-center gap-1">
+          <span class="text-2xl">🩸</span>
+          <span>月經來了</span>
+        </button>
+        <button onclick="quickTogglePeriod('end')" class="py-4 px-3 rounded-3xl bg-white hover:bg-sakura-50 text-sakura-600 border-2 border-sakura-300 font-bold text-xl shadow-sm active:scale-95 transition flex flex-col items-center justify-center gap-1">
+          <span class="text-2xl">✨</span>
+          <span>月經結束</span>
+        </button>
+      </div>
+
+      <!-- 今日飲水卡片 -->
+      <div class="soft-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-sakura-text flex items-center gap-2">
+            <span>💧</span> 今日飲水
+          </h2>
+          <span class="text-lg font-extrabold text-water-600" id="waterPercentLabel">0%</span>
+        </div>
+
+        <div class="flex items-baseline justify-between">
+          <div>
+            <span class="text-4xl font-extrabold text-water-600" id="todayWaterVal">0</span>
+            <span class="text-lg font-bold text-sakura-muted"> / <span id="todayWaterGoalLabel">2000</span> ml</span>
+          </div>
+          <span class="text-sm font-bold px-3 py-1 rounded-full bg-water-50 text-water-600" id="waterStatusBadge">加油喵！</span>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="w-full h-4 bg-water-100 rounded-full overflow-hidden border border-water-300/50">
+          <div id="waterProgressBar" class="h-full bg-gradient-to-r from-water-300 to-water-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- 飲水快捷大按鈕 -->
+        <div class="grid grid-cols-3 gap-2.5 pt-1">
+          <button onclick="addWater(250)" class="py-3.5 px-1 rounded-2xl bg-water-100 hover:bg-water-300/40 text-water-600 font-bold text-lg active:scale-95 transition border border-water-300/50 flex flex-col items-center">
+            <span>+250ml</span>
+            <span class="text-xs font-semibold opacity-80">一杯</span>
+          </button>
+          <button onclick="addWater(500)" class="py-3.5 px-1 rounded-2xl bg-water-400 hover:bg-water-500 text-white font-bold text-lg active:scale-95 transition shadow-sm flex flex-col items-center">
+            <span>+500ml</span>
+            <span class="text-xs font-semibold opacity-90">一瓶</span>
+          </button>
+          <button onclick="addWater(-250)" class="py-3.5 px-1 rounded-2xl bg-white hover:bg-sakura-50 text-sakura-muted font-bold text-lg active:scale-95 transition border border-sakura-200 flex flex-col items-center">
+            <span>−250ml</span>
+            <span class="text-xs font-semibold opacity-80">減回</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 今日體重卡片 -->
+      <div class="soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-sakura-text flex items-center gap-2">
+            <span>⚖️</span> 今日體重
+          </h2>
+          <span class="text-sm font-bold px-3 py-1 rounded-full bg-sakura-100 text-sakura-600" id="weightDiffBadge">尚無上次紀錄</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="relative flex-1">
+            <input type="number" step="0.1" min="20" max="200" id="homeWeightInput" placeholder="例如：52.3" class="w-full py-3.5 pl-4 pr-12 rounded-2xl border-2 border-sakura-200 bg-sakura-50 text-2xl font-bold text-sakura-text focus:outline-none focus:border-sakura-400">
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-base font-bold text-sakura-muted">kg</span>
+          </div>
+          <button onclick="saveHomeWeight()" class="py-4 px-6 rounded-2xl bg-sakura-400 hover:bg-sakura-500 text-white font-bold text-lg shadow-sm active:scale-95 transition shrink-0">
+            儲存
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 分頁 2：月曆 ===== -->
+    <section id="tab-calendar" class="hidden space-y-4">
+      <div class="soft-card p-4">
+        <!-- 月份切換 -->
+        <div class="flex items-center justify-between mb-4 px-1">
+          <button onclick="changeMonth(-1)" class="w-11 h-11 rounded-full bg-sakura-100 text-sakura-600 text-2xl font-bold flex items-center justify-center active:scale-90 transition">‹</button>
+          <h2 class="text-xl font-bold text-sakura-text" id="calendarMonthLabel">2026年 12月</h2>
+          <button onclick="changeMonth(1)" class="w-11 h-11 rounded-full bg-sakura-100 text-sakura-600 text-2xl font-bold flex items-center justify-center active:scale-90 transition">›</button>
+        </div>
+
+        <!-- 星期列 -->
+        <div class="grid grid-cols-7 text-center mb-2">
+          <span class="text-base font-bold text-sakura-500">日</span>
+          <span class="text-base font-bold text-sakura-muted">一</span>
+          <span class="text-base font-bold text-sakura-muted">二</span>
+          <span class="text-base font-bold text-sakura-muted">三</span>
+          <span class="text-base font-bold text-sakura-muted">四</span>
+          <span class="text-base font-bold text-sakura-muted">五</span>
+          <span class="text-base font-bold text-sakura-500">六</span>
+        </div>
+
+        <!-- 日期網格 -->
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 text-center"></div>
+
+        <!-- 圖例說明 -->
+        <div class="mt-5 pt-4 border-t border-sakura-200 grid grid-cols-2 gap-2.5 text-sm font-semibold text-sakura-text">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-sakura-400 inline-block"></span>
+            <span>實際經期</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full predicted-period inline-block"></span>
+            <span>預測經期</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-lavender inline-block"></span>
+            <span>易孕期</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-base leading-none">💜</span>
+            <span>排卵日</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-base font-medium text-sakura-muted px-2">
+        點擊任意日期，即可編輯流量、經痛、心情、飲水、體重與筆記 🐾
+      </p>
+    </section>
+
+    <!-- ===== 分頁 3：統計與設定 ===== -->
+    <section id="tab-stats" class="hidden space-y-4">
+      <!-- 周期平均值統計 -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="soft-card p-4 text-center">
+          <span class="text-2xl">🔄</span>
+          <p class="text-base text-sakura-muted font-semibold mt-1">平均周期</p>
+          <p class="text-3xl font-extrabold text-sakura-600 mt-1"><span id="statAvgCycle">28</span> <span class="text-lg font-bold text-sakura-text">天</span></p>
+        </div>
+        <div class="soft-card p-4 text-center">
+          <span class="text-2xl">🌸</span>
+          <p class="text-base text-sakura-muted font-semibold mt-1">平均經期</p>
+          <p class="text-3xl font-extrabold text-sakura-600 mt-1"><span id="statAvgPeriod">5</span> <span class="text-lg font-bold text-sakura-text">天</span></p>
+        </div>
+      </div>
+
+      <!-- 近 14 天體重變化 SVG 折線圖 -->
+      <div class="soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-sakura-text flex items-center gap-2">
+            <span>📈</span> 近 14 天體重變化
+          </h2>
+          <span class="text-sm font-bold text-sakura-600" id="weightChartRangeLabel">kg</span>
+        </div>
+        <div id="weightChartContainer" class="w-full"></div>
+      </div>
+
+      <!-- 近 7 天飲水達標紀錄 -->
+      <div class="soft-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-sakura-text flex items-center gap-2">
+            <span>💧</span> 近 7 天飲水達標紀錄
+          </h2>
+          <span class="text-lg font-extrabold text-water-600" id="waterRateLabel">0%</span>
+        </div>
+        <div id="waterHistoryBars" class="grid grid-cols-7 gap-2 items-end h-28 pt-2"></div>
+      </div>
+
+      <!-- 歷史周期紀錄 -->
+      <div class="soft-card p-5">
+        <h2 class="text-lg font-bold text-sakura-text mb-3 flex items-center gap-2">
+          <span>📖</span> 歷史周期紀錄
+        </h2>
+        <div id="historyList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 個人設定區 -->
+      <div class="soft-card p-5 space-y-5">
+        <h2 class="text-lg font-bold text-sakura-text flex items-center gap-2">
+          <span>⚙️</span> 個人目標與周期設定
+        </h2>
+
+        <div>
+          <label class="flex justify-between text-base font-bold text-sakura-text mb-2">
+            <span>平均周期天數</span>
+            <span class="text-sakura-600"><span id="settingCycleVal">28</span> 天</span>
+          </label>
+          <input type="range" id="settingCycleLength" min="21" max="45" value="28" oninput="updateSettingLabel('cycle')" onchange="saveSettings()" class="w-full h-3 bg-sakura-200 rounded-lg appearance-none cursor-pointer accent-sakura-400">
+        </div>
+
+        <div>
+          <label class="flex justify-between text-base font-bold text-sakura-text mb-2">
+            <span>平均經期天數</span>
+            <span class="text-sakura-600"><span id="settingPeriodVal">5</span> 天</span>
+          </label>
+          <input type="range" id="settingPeriodLength" min="2" max="10" value="5" oninput="updateSettingLabel('period')" onchange="saveSettings()" class="w-full h-3 bg-sakura-200 rounded-lg appearance-none cursor-pointer accent-sakura-400">
+        </div>
+
+        <div>
+          <label class="flex justify-between text-base font-bold text-sakura-text mb-2">
+            <span>每日飲水目標</span>
+            <span class="text-water-600"><span id="settingWaterVal">2000</span> ml</span>
+          </label>
+          <input type="range" id="settingWaterGoal" min="1000" max="4000" step="100" value="2000" oninput="updateSettingLabel('water')" onchange="saveSettings()" class="w-full h-3 bg-water-100 rounded-lg appearance-none cursor-pointer accent-water-400">
+        </div>
+
+        <div class="pt-2 grid grid-cols-2 gap-2.5">
+          <button onclick="resetSampleData()" class="py-3 rounded-2xl bg-lavender text-lavenderText font-bold text-sm active:scale-95 transition">載入範例資料</button>
+          <button onclick="openConfirmModal()" class="py-3 rounded-2xl bg-white text-rose-500 border-2 border-rose-200 font-bold text-sm active:scale-95 transition">清除所有資料</button>
+        </div>
+      </div>
+
+      <p class="text-center text-sm text-sakura-muted px-4 leading-relaxed">
+        所有資料均儲存在此裝置的瀏覽器本機空間（localStorage），不會上傳至任何伺服器，保護你的隱私。
+      </p>
+    </section>
+
+  </main>
+
+  <!-- 底部固定導覽列（首頁、月曆、統計） -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-sakura-200 safe-bottom z-30">
+    <div class="max-w-md mx-auto grid grid-cols-3 pt-2 pb-1">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-0.5 py-1 text-sakura-500 font-bold">
+        <span class="text-2xl">🏠</span>
+        <span class="text-sm">首頁</span>
+      </button>
+      <button onclick="switchTab('calendar')" id="nav-calendar" class="flex flex-col items-center gap-0.5 py-1 text-sakura-muted font-medium">
+        <span class="text-2xl">📅</span>
+        <span class="text-sm">月曆</span>
+      </button>
+      <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center gap-0.5 py-1 text-sakura-muted font-medium">
+        <span class="text-2xl">📊</span>
+        <span class="text-sm">統計</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== 彈窗：每日紀錄編輯 ===== -->
+  <div id="dayModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-end justify-center sm:items-center">
+    <div class="modal-enter bg-white w-full max-w-md rounded-t-[32px] sm:rounded-[32px] p-6 safe-bottom max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-sakura-text" id="modalDateTitle">2026年12月30日</h3>
+        <button onclick="closeDayModal()" class="w-10 h-10 rounded-full bg-sakura-100 text-sakura-text text-2xl font-bold flex items-center justify-center">×</button>
+      </div>
+
+      <!-- 是否為經期 -->
+      <div class="bg-sakura-50 rounded-2xl p-4 flex items-center justify-between">
+        <span class="text-lg font-bold text-sakura-text flex items-center gap-2">
+          <span>🩸</span> 這天有月經嗎？
+        </span>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" id="modalIsPeriod" onchange="toggleFlowSection()" class="sr-only peer">
+          <div class="w-14 h-8 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-[4px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-sakura-400"></div>
+        </label>
+      </div>
+
+      <!-- 流量與經痛程度 -->
+      <div id="modalFlowSection" class="space-y-3.5">
+        <div>
+          <p class="text-base font-bold text-sakura-text mb-2">流量多寡</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectOption('flow', 'light')" data-group="flow" data-val="light" class="opt-btn py-2.5 rounded-2xl border-2 border-sakura-200 text-base font-bold text-sakura-text">少 💧</button>
+            <button type="button" onclick="selectOption('flow', 'medium')" data-group="flow" data-val="medium" class="opt-btn py-2.5 rounded-2xl border-2 border-sakura-200 text-base font-bold text-sakura-text">中 💧💧</button>
+            <button type="button" onclick="selectOption('flow', 'heavy')" data-group="flow" data-val="heavy" class="opt-btn py-2.5 rounded-2xl border-2 border-sakura-200 text-base font-bold text-sakura-text">多 💧💧💧</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-base font-bold text-sakura-text mb-2">經痛程度</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="selectOption('pain', 'none')" data-group="pain" data-val="none" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-sm font-bold text-sakura-text">無</button>
+            <button type="button" onclick="selectOption('pain', 'mild')" data-group="pain" data-val="mild" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-sm font-bold text-sakura-text">輕微</button>
+            <button type="button" onclick="selectOption('pain', 'mod')" data-group="pain" data-val="mod" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-sm font-bold text-sakura-text">中等</button>
+            <button type="button" onclick="selectOption('pain', 'severe')" data-group="pain" data-val="severe" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-sm font-bold text-sakura-text">好痛</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 心情 -->
+      <div>
+        <p class="text-base font-bold text-sakura-text mb-2">今天心情</p>
+        <div class="grid grid-cols-5 gap-2">
+          <button type="button" onclick="selectOption('mood', 'happy')" data-group="mood" data-val="happy" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-2xl">😊</button>
+          <button type="button" onclick="selectOption('mood', 'love')" data-group="mood" data-val="love" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-2xl">🥰</button>
+          <button type="button" onclick="selectOption('mood', 'tired')" data-group="mood" data-val="tired" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-2xl">😴</button>
+          <button type="button" onclick="selectOption('mood', 'sad')" data-group="mood" data-val="sad" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-2xl">😢</button>
+          <button type="button" onclick="selectOption('mood', 'angry')" data-group="mood" data-val="angry" class="opt-btn py-2 rounded-2xl border-2 border-sakura-200 text-2xl">😤</button>
+        </div>
+      </div>
+
+      <!-- 飲水量與體重 -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <p class="text-base font-bold text-sakura-text mb-1.5">💧 飲水量 (ml)</p>
+          <input type="number" step="50" min="0" id="modalWater" placeholder="0" class="w-full p-3 rounded-2xl border-2 border-water-300/60 text-base font-bold text-water-600 focus:outline-none focus:border-water-400 bg-water-50/60">
+        </div>
+        <div>
+          <p class="text-base font-bold text-sakura-text mb-1.5">⚖️ 體重 (kg)</p>
+          <input type="number" step="0.1" min="20" max="200" id="modalWeight" placeholder="52.0" class="w-full p-3 rounded-2xl border-2 border-sakura-200 text-base font-bold text-sakura-text focus:outline-none focus:border-sakura-400 bg-sakura-50">
+        </div>
+      </div>
+
+      <!-- 筆記 -->
+      <div>
+        <p class="text-base font-bold text-sakura-text mb-1.5">小筆記</p>
+        <textarea id="modalNote" rows="2" placeholder="例如：喝了熱薑茶、腰有點痠..." class="w-full p-3 rounded-2xl border-2 border-sakura-200 text-base text-sakura-text focus:outline-none focus:border-sakura-400 bg-sakura-50"></textarea>
+      </div>
+
+      <button onclick="saveDayLog()" class="w-full py-4 rounded-3xl bg-sakura-400 hover:bg-sakura-500 text-white font-bold text-lg shadow-md active:scale-95 transition">
+        儲存當日紀錄
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 彈窗：加入 iPhone 主畫面教學 ===== -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-5">
+    <div class="modal-enter bg-white w-full max-w-sm rounded-[32px] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-sakura-text">加入 iPhone 主畫面</h3>
+        <button onclick="closeInstallModal()" class="w-9 h-9 rounded-full bg-sakura-100 text-sakura-text text-xl font-bold">×</button>
+      </div>
+      <div class="space-y-3 text-base text-sakura-text leading-relaxed">
+        <div class="bg-sakura-50 p-3.5 rounded-2xl flex items-start gap-3">
+          <span class="font-bold text-sakura-600 text-lg">1.</span>
+          <p>請使用 <strong>Safari</strong> 瀏覽器開啟此網頁。</p>
+        </div>
+        <div class="bg-sakura-50 p-3.5 rounded-2xl flex items-start gap-3">
+          <span class="font-bold text-sakura-600 text-lg">2.</span>
+          <p>點擊下方 <strong>「分享」</strong> 圖示（正方形向上箭頭 📤）。</p>
+        </div>
+        <div class="bg-sakura-50 p-3.5 rounded-2xl flex items-start gap-3">
+          <span class="font-bold text-sakura-600 text-lg">3.</span>
+          <p>向下滑動選擇 <strong>「加入主畫面」</strong>，確認顯示「女性日記」三花貓咪圖示後按 <strong>「新增」</strong>。</p>
+        </div>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full py-3.5 rounded-2xl bg-sakura-400 text-white font-bold text-lg">我知道了！</button>
+    </div>
+  </div>
+
+  <!-- ===== 彈窗：清除資料確認（不使用 confirm()） ===== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-5">
+    <div class="modal-enter bg-white w-full max-w-xs rounded-[28px] p-6 text-center space-y-4">
+      <div class="text-4xl">😿</div>
+      <h3 class="text-xl font-bold text-sakura-text">確定要清除所有資料嗎？</h3>
+      <p class="text-base text-sakura-muted">清除後將無法復原你的經期、飲水與體重紀錄喔。</p>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button onclick="closeConfirmModal()" class="py-3 rounded-2xl bg-sakura-100 text-sakura-text font-bold text-base">取消</button>
+        <button onclick="executeClearData()" class="py-3 rounded-2xl bg-rose-500 text-white font-bold text-base">確定清除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示訊息 -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-sakura-text text-white px-5 py-3 rounded-full text-base font-bold shadow-lg whitespace-nowrap">
+    已儲存
+  </div>
+
+  <script>
+    // ====== 1. 自動生成 180x180 PNG 主螢幕圖示（三花貓咪 +「女性日記」四字） ======
+    function generateAppIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+
+        // 淺粉紅底色
+        ctx.fillStyle = '#FFD6E0';
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 柔和圓形光暈底
+        ctx.fillStyle = '#FFF0F5';
+        ctx.beginPath();
+        ctx.arc(90, 74, 58, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 左耳（暖芥末黃 + 琥珀棕描邊）
+        ctx.beginPath();
+        ctx.moveTo(46, 66);
+        ctx.lineTo(52, 22);
+        ctx.lineTo(86, 48);
+        ctx.closePath();
+        ctx.fillStyle = '#E0A948';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#9A5F1C';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // 右耳（深巧克力棕 + 深褐描邊）
+        ctx.beginPath();
+        ctx.moveTo(134, 66);
+        ctx.lineTo(128, 22);
+        ctx.lineTo(94, 48);
+        ctx.closePath();
+        ctx.fillStyle = '#6A422C';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#4A2C1C';
+        ctx.stroke();
+
+        // 貓咪圓臉（溫暖米白）
+        ctx.beginPath();
+        ctx.ellipse(90, 82, 48, 42, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#F2EBD9';
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = '#4A2C1C';
+        ctx.stroke();
+
+        // 左額角芥末黃斑塊
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(90, 82, 46, 40, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.beginPath();
+        ctx.moveTo(40, 74);
+        ctx.lineTo(82, 38);
+        ctx.lineTo(40, 38);
+        ctx.closePath();
+        ctx.fillStyle = '#E0A948';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#9A5F1C';
+        ctx.stroke();
+
+        // 右額角深巧克力棕斑塊
+        ctx.beginPath();
+        ctx.moveTo(140, 74);
+        ctx.lineTo(98, 38);
+        ctx.lineTo(140, 38);
+        ctx.closePath();
+        ctx.fillStyle = '#6A422C';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#4A2C1C';
+        ctx.stroke();
+        ctx.restore();
+
+        // 腮紅
+        ctx.fillStyle = 'rgba(255, 160, 180, 0.65)';
+        ctx.beginPath(); ctx.ellipse(62, 92, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(118, 92, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 深咖啡色圓點眼睛
+        ctx.fillStyle = '#4A2C1C';
+        ctx.beginPath(); ctx.arc(71, 80, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(109, 80, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        // 小鼻子
+        ctx.beginPath();
+        ctx.moveTo(85, 88);
+        ctx.lineTo(95, 88);
+        ctx.lineTo(90, 94);
+        ctx.closePath();
+        ctx.fill();
+
+        // W形微笑嘴巴
+        ctx.strokeStyle = '#4A2C1C';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(90, 94);
+        ctx.lineTo(90, 99);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(80, 99);
+        ctx.quadraticCurveTo(85, 106, 90, 99);
+        ctx.quadraticCurveTo(95, 106, 100, 99);
+        ctx.stroke();
+
+        // 鬍鬚
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(46, 86); ctx.lineTo(58, 88);
+        ctx.moveTo(45, 96); ctx.lineTo(57, 94);
+        ctx.moveTo(134, 86); ctx.lineTo(122, 88);
+        ctx.moveTo(135, 96); ctx.lineTo(123, 94);
+        ctx.stroke();
+
+        // 下方清楚寫着「女性日記」四個深咖啡色粗體字
+        ctx.fillStyle = '#4A2C1C';
+        ctx.font = 'bold 31px "PingFang HK", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('女性日記', 90, 152);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('appleTouchIcon');
+        const favIcon = document.getElementById('favIcon');
+        if (appleIcon) appleIcon.href = pngUrl;
+        if (favIcon) favIcon.href = pngUrl;
+      } catch (e) {
+        console.warn('圖示生成略過', e);
+      }
+    }
+
+    // ====== 2. 狀態與 localStorage 管理 ======
+    const STORAGE_KEY = 'female_diary_calico_v1';
+
+    let appData = {
+      settings: {
+        cycleLength: 28,
+        periodLength: 5,
+        waterGoal: 2000
+      },
+      logs: {}
+    };
+
+    let currentViewYear = new Date().getFullYear();
+    let currentViewMonth = new Date().getMonth();
+    let editingDateStr = '';
+    let modalSelections = { flow: 'medium', pain: 'none', mood: '' };
+
+    function formatDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateStr(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(date, days) {
+      const res = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      res.setDate(res.getDate() + days);
+      return res;
+    }
+
+    function diffDays(d1, d2) {
+      const t1 = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate()).getTime();
+      const t2 = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()).getTime();
+      return Math.round((t2 - t1) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDisplayDate(str) {
+      const d = parseDateStr(str);
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData.settings = Object.assign({ cycleLength: 28, periodLength: 5, waterGoal: 2000 }, parsed.settings || {});
+          appData.logs = parsed.logs || {};
+        } else {
+          initSampleData();
+        }
+      } catch (e) {
+        console.error('讀取失敗', e);
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('儲存失敗，請檢查瀏覽器設定');
+      }
+    }
+
+    function initSampleData() {
+      const today = new Date();
+      const lastStart = addDays(today, -15);
+      appData.logs = {};
+
+      for (let i = 0; i < 5; i++) {
+        const ds = formatDateStr(addDays(lastStart, i));
+        appData.logs[ds] = {
+          isPeriod: true,
+          flow: i === 1 ? 'heavy' : (i === 4 ? 'light' : 'medium'),
+          pain: i === 0 ? 'mild' : 'none',
+          mood: i === 0 ? 'tired' : 'happy',
+          note: i === 0 ? '記得多喝溫水喔～' : ''
+        };
+      }
+
+      const prevStart = addDays(lastStart, -28);
+      for (let i = 0; i < 5; i++) {
+        const ds = formatDateStr(addDays(prevStart, i));
+        appData.logs[ds] = {
+          isPeriod: true,
+          flow: i === 1 ? 'heavy' : 'medium',
+          pain: 'none',
+          mood: 'happy',
+          note: ''
+        };
+      }
+
+      const weights = [53.2, 53.0, 52.8, 52.9, 52.6, 52.5, 52.3];
+      for (let i = 0; i < 7; i++) {
+        const ds = formatDateStr(addDays(today, i - 6));
+        if (!appData.logs[ds]) appData.logs[ds] = {};
+        appData.logs[ds].water = i === 6 ? 1250 : (i % 2 === 0 ? 2000 : 1750);
+        appData.logs[ds].weight = weights[i];
+      }
+      saveData();
+    }
+
+    function resetSampleData() {
+      initSampleData();
+      refreshAllViews();
+      showToast('已載入範例資料 🐱');
+    }
+
+    // ====== 3. 生理周期預測演算法 ======
+    function getPeriodBlocks() {
+      const periodDates = Object.keys(appData.logs)
+        .filter(k => appData.logs[k] && appData.logs[k].isPeriod)
+        .sort();
+
+      if (periodDates.length === 0) return [];
+      const blocks = [];
+      let curr = { start: periodDates[0], end: periodDates[0], days: 1 };
+
+      for (let i = 1; i < periodDates.length; i++) {
+        const prevDate = parseDateStr(curr.end);
+        const nowDate = parseDateStr(periodDates[i]);
+        if (diffDays(prevDate, nowDate) <= 2) {
+          curr.end = periodDates[i];
+          curr.days = diffDays(parseDateStr(curr.start), nowDate) + 1;
+        } else {
+          blocks.push(curr);
+          curr = { start: periodDates[i], end: periodDates[i], days: 1 };
+        }
+      }
+      blocks.push(curr);
+      return blocks;
+    }
+
+    function calculatePredictions() {
+      const blocks = getPeriodBlocks();
+      const today = new Date();
+      const todayStr = formatDateStr(today);
+      const cycleLen = Number(appData.settings.cycleLength) || 28;
+      const periodLen = Number(appData.settings.periodLength) || 5;
+
+      let avgCycle = cycleLen;
+      let avgPeriod = periodLen;
+
+      if (blocks.length >= 1) {
+        avgPeriod = Math.max(2, Math.round(blocks.reduce((a, b) => a + b.days, 0) / blocks.length));
+      }
+      if (blocks.length >= 2) {
+        let sum = 0, cnt = 0;
+        for (let i = 1; i < blocks.length; i++) {
+          const gap = diffDays(parseDateStr(blocks[i - 1].start), parseDateStr(blocks[i].start));
+          if (gap >= 15 && gap <= 60) { sum += gap; cnt++; }
+        }
+        if (cnt > 0) avgCycle = Math.round(sum / cnt);
+      }
+
+      if (blocks.length === 0) {
+        return {
+          hasData: false, blocks: [], avgCycle, avgPeriod, phase: 'safe',
+          cycleDay: 0, daysUntilNext: cycleLen, nextPeriodStart: null,
+          predictedPeriodSet: new Set(), ovulationSet: new Set(), fertileSet: new Set()
+        };
+      }
+
+      const lastBlock = blocks[blocks.length - 1];
+      const lastStart = parseDateStr(lastBlock.start);
+      const lastEnd = parseDateStr(lastBlock.end);
+      const isTodayInLog = !!(appData.logs[todayStr] && appData.logs[todayStr].isPeriod);
+      const cycleDay = diffDays(lastStart, today) + 1;
+
+      const predictedPeriodSet = new Set();
+      const ovulationSet = new Set();
+      const fertileSet = new Set();
+
+      const nextStart = addDays(lastStart, cycleLen);
+      for (let c = 1; c <= 3; c++) {
+        const pStart = addDays(lastStart, cycleLen * c);
+        for (let d = 0; d < periodLen; d++) {
+          predictedPeriodSet.add(formatDateStr(addDays(pStart, d)));
+        }
+        const ovDate = addDays(pStart, -14);
+        ovulationSet.add(formatDateStr(ovDate));
+        for (let f = -5; f <= 1; f++) {
+          fertileSet.add(formatDateStr(addDays(ovDate, f)));
+        }
+      }
+
+      const currOv = addDays(nextStart, -14);
+      ovulationSet.add(formatDateStr(currOv));
+      for (let f = -5; f <= 1; f++) {
+        fertileSet.add(formatDateStr(addDays(currOv, f)));
+      }
+
+      const daysUntilNext = diffDays(today, nextStart);
+
+      let phase = 'safe';
+      if (isTodayInLog || (cycleDay >= 1 && cycleDay <= periodLen && diffDays(today, lastEnd) <= 0)) {
+        phase = 'period';
+      } else if (ovulationSet.has(todayStr)) {
+        phase = 'ovulation';
+      } else if (fertileSet.has(todayStr)) {
+        phase = 'fertile';
+      } else if (cycleDay > periodLen && cycleDay < Math.max(periodLen + 1, cycleLen - 19)) {
+        phase = 'follicular';
+      } else if (daysUntilNext <= 0) {
+        phase = 'delayed';
+      } else {
+        phase = 'safe';
+      }
+
+      return {
+        hasData: true, blocks, avgCycle, avgPeriod, phase,
+        cycleDay, daysUntilNext, nextPeriodStart: nextStart,
+        predictedPeriodSet, ovulationSet, fertileSet
+      };
+    }
+
+    // ====== 4. 三花貓表情與配件切換 ======
+    function updateCatVisuals(phase, waterGoalMet) {
+      const eyesEl = document.getElementById('catEyes');
+      const accEl = document.getElementById('catAccessories');
+      const floatEl = document.getElementById('catFloatingElements');
+
+      let eyesSvg = `
+        <g class="anim-blink">
+          <circle cx="75" cy="91" r="6.5" fill="#4A2C1C"/>
+          <circle cx="125" cy="91" r="6.5" fill="#4A2C1C"/>
+        </g>`;
+      let accSvg = '';
+      let floatSvg = '';
+
+      if (phase === 'period') {
+        eyesSvg = `
+          <path d="M68,91 Q75,85 82,91" fill="none" stroke="#4A2C1C" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M118,91 Q125,85 132,91" fill="none" stroke="#4A2C1C" stroke-width="3.8" stroke-linecap="round"/>`;
+        accSvg = `
+          <g transform="translate(83, 128)">
+            <rect x="0" y="6" width="34" height="28" rx="10" fill="#FF8DA1" stroke="#4A2C1C" stroke-width="2.5"/>
+            <rect x="11" y="0" width="12" height="7" rx="3" fill="#FFB6C1" stroke="#4A2C1C" stroke-width="2.5"/>
+            <path d="M17,24 C17,24 10,19 10,15 C10,12 14,11 17,14 C20,11 24,12 24,15 C24,19 17,24 17,24 Z" fill="#FFFFFF"/>
+          </g>`;
+        floatSvg = `
+          <text x="24" y="55" font-size="20" class="anim-float-1">☕</text>
+          <text x="155" y="60" font-size="18" class="anim-float-2">💗</text>`;
+      } else if (phase === 'ovulation' || phase === 'fertile') {
+        eyesSvg = `
+          <g class="anim-pulse-heart">
+            <path d="M75,97 C75,97 66,90 66,84 C66,80 71,79 75,83 C79,79 84,80 84,84 C84,90 75,97 75,97 Z" fill="#F46B84"/>
+            <path d="M125,97 C125,97 116,90 116,84 C116,80 121,79 125,83 C129,79 134,80 134,84 C134,90 125,97 125,97 Z" fill="#F46B84"/>
+          </g>`;
+        accSvg = `
+          <g transform="translate(120, 48) rotate(18)">
+            <ellipse cx="-10" cy="0" rx="10" ry="7" fill="#FFB6C1" stroke="#4A2C1C" stroke-width="2.5"/>
+            <ellipse cx="10" cy="0" rx="10" ry="7" fill="#FFB6C1" stroke="#4A2C1C" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="4.5" fill="#FFF0F5" stroke="#4A2C1C" stroke-width="2"/>
+          </g>`;
+        floatSvg = `
+          <text x="26" y="55" font-size="20" class="anim-float-1">💖</text>
+          <text x="156" y="52" font-size="18" class="anim-float-2">✨</text>`;
+      } else {
+        accSvg = `
+          <g transform="translate(65, 50) rotate(-18)">
+            <circle cx="0" cy="-7" r="5" fill="#FFE0EB" stroke="#4A2C1C" stroke-width="2"/>
+            <circle cx="7" cy="0" r="5" fill="#FFE0EB" stroke="#4A2C1C" stroke-width="2"/>
+            <circle cx="0" cy="7" r="5" fill="#FFE0EB" stroke="#4A2C1C" stroke-width="2"/>
+            <circle cx="-7" cy="0" r="5" fill="#FFE0EB" stroke="#4A2C1C" stroke-width="2"/>
+            <circle cx="0" cy="0" r="4.5" fill="#FFD166" stroke="#4A2C1C" stroke-width="1.8"/>
+          </g>`;
+        floatSvg = `
+          <text x="26" y="60" font-size="18" class="anim-float-1">🌸</text>
+          <text x="156" y="55" font-size="18" class="anim-float-2">✨</text>`;
+      }
+
+      if (waterGoalMet) {
+        floatSvg += `
+          <text x="16" y="102" font-size="22" class="anim-drop">💧</text>
+          <text x="168" y="96" font-size="18" class="anim-drop" style="animation-delay:0.8s">✨</text>`;
+      }
+
+      eyesEl.innerHTML = eyesSvg;
+      accEl.innerHTML = accSvg;
+      floatEl.innerHTML = floatSvg;
+    }
+
+    // ====== 5. 首頁渲染 ======
+    function renderHome() {
+      const pred = calculatePredictions();
+      const todayStr = formatDateStr(new Date());
+      const todayLog = appData.logs[todayStr] || {};
+      const todayWater = Number(todayLog.water) || 0;
+      const waterGoal = Number(appData.settings.waterGoal) || 2000;
+      const waterGoalMet = todayWater >= waterGoal;
+
+      updateCatVisuals(pred.phase, waterGoalMet);
+      renderHomeWaterAndWeight(todayStr, todayWater, waterGoal);
+
+      const badgeEl = document.getElementById('phaseBadge');
+      const phaseNameEl = document.getElementById('phaseName');
+      const labelEl = document.getElementById('countdownLabel');
+      const numEl = document.getElementById('countdownNumber');
+      const unitEl = document.getElementById('countdownUnit');
+      const nextDateEl = document.getElementById('nextPeriodDateText');
+      const subDayEl = document.getElementById('cycleDaySubLabel');
+      const msgEl = document.getElementById('catMessage');
+
+      if (!pred.hasData) {
+        phaseNameEl.textContent = '🐾 開始紀錄';
+        labelEl.textContent = '點擊下方「月經來了」';
+        numEl.textContent = 'Go';
+        unitEl.textContent = '';
+        nextDateEl.textContent = '開始你的專屬女性日記';
+        subDayEl.textContent = '尚未有經期紀錄';
+        msgEl.textContent = '喵嗚～點擊「月經來了」就可以開始自動計算生理周期囉！';
+        return;
+      }
+
+      const nextStr = `${pred.nextPeriodStart.getMonth() + 1}月${pred.nextPeriodStart.getDate()}日`;
+      subDayEl.textContent = `目前為周期第 ${pred.cycleDay} 天`;
+
+      if (pred.phase === 'period') {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-base font-bold mb-1 bg-sakura-400 text-white';
+        phaseNameEl.textContent = '🩸 月經期';
+        labelEl.textContent = '目前是月經期';
+        numEl.textContent = `第 ${pred.cycleDay}`;
+        unitEl.textContent = '天';
+        nextDateEl.textContent = `預計下次月經：${nextStr}`;
+        msgEl.textContent = '辛苦了～今天要多喝溫水、抱暖水袋休息一下喔，三花貓貓陪你！';
+      } else if (pred.phase === 'ovulation') {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-base font-bold mb-1 bg-lavender text-lavenderText';
+        phaseNameEl.textContent = '💜 排卵期';
+        labelEl.textContent = '距離下次月經還有';
+        numEl.textContent = pred.daysUntilNext;
+        unitEl.textContent = '天';
+        nextDateEl.textContent = `預計下次月經：${nextStr}`;
+        msgEl.textContent = '今天是預測排卵日喔！氣色和活力都很棒，記得多愛自己一點喵～';
+      } else if (pred.phase === 'fertile') {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-base font-bold mb-1 bg-lavender text-lavenderText';
+        phaseNameEl.textContent = '✨ 易孕期';
+        labelEl.textContent = '距離下次月經還有';
+        numEl.textContent = pred.daysUntilNext;
+        unitEl.textContent = '天';
+        nextDateEl.textContent = `預計下次月經：${nextStr}`;
+        msgEl.textContent = '現在是易孕期，心情是不是很輕盈呢？喵嗚～';
+      } else if (pred.phase === 'follicular') {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-base font-bold mb-1 bg-sakura-200 text-sakura-600';
+        phaseNameEl.textContent = '🌱 濾泡期';
+        labelEl.textContent = '距離下次月經還有';
+        numEl.textContent = pred.daysUntilNext;
+        unitEl.textContent = '天';
+        nextDateEl.textContent = `預計下次月經：${nextStr}`;
+        msgEl.textContent = '經期結束後精神越來越好囉！適合運動跟嘗試喜歡的事～';
+      } else if (pred.phase === 'delayed') {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-base font-bold mb-1 bg-amber-100 text-amber-800';
+        phaseNameEl.textContent = '⏳ 經期延遲';
+        labelEl.textContent = '已比預計晚了';
+        numEl.textContent = Math.abs(pred.daysUntilNext);
+        unitEl.textContent = '天';
+        nextDateEl.textContent = `原預計日期：${nextStr}`;
+        msgEl.textContent = '月經好像有點遲到了，別給自己太大壓力，放鬆心情早點睡喔～';
+      } else {
+        badgeEl.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-base font-bold mb-1 bg-sakura-200 text-sakura-600';
+        phaseNameEl.textContent = '🌸 安全期';
+        labelEl.textContent = '距離下次月經還有';
+        numEl.textContent = pred.daysUntilNext;
+        unitEl.textContent = '天';
+        nextDateEl.textContent = `預計下次月經：${nextStr}`;
+        msgEl.textContent = '今天狀態很不錯喵！記得多喝水，保持好心情～';
+      }
+
+      if (waterGoalMet) {
+        msgEl.textContent += ' 🎉 今日飲水達標，你好棒喵！';
+      }
+    }
+
+    function renderHomeWaterAndWeight(todayStr, todayWater, waterGoal) {
+      const pct = Math.min(100, Math.round((todayWater / waterGoal) * 100));
+      document.getElementById('todayWaterVal').textContent = todayWater;
+      document.getElementById('todayWaterGoalLabel').textContent = waterGoal;
+      document.getElementById('waterPercentLabel').textContent = `${pct}%`;
+      document.getElementById('waterProgressBar').style.width = `${pct}%`;
+      document.getElementById('waterStatusBadge').textContent = pct >= 100 ? '✨ 達標好棒！' : (pct >= 50 ? '繼續加油喵～' : '記得多喝水');
+
+      const todayLog = appData.logs[todayStr] || {};
+      const inputEl = document.getElementById('homeWeightInput');
+      inputEl.value = (todayLog.weight !== undefined && todayLog.weight !== '') ? todayLog.weight : '';
+
+      const weightDates = Object.keys(appData.logs)
+        .filter(k => appData.logs[k] && appData.logs[k].weight !== undefined && appData.logs[k].weight !== '')
+        .sort();
+
+      const badgeEl = document.getElementById('weightDiffBadge');
+      if (weightDates.length >= 2) {
+        const lastW = Number(appData.logs[weightDates[weightDates.length - 1]].weight);
+        const prevW = Number(appData.logs[weightDates[weightDates.length - 2]].weight);
+        const diff = lastW - prevW;
+        const sign = diff > 0 ? '+' : '';
+        badgeEl.textContent = diff === 0 ? '與上次持平' : `較上次 ${sign}${diff.toFixed(1)} kg`;
+      } else if (weightDates.length === 1) {
+        badgeEl.textContent = `最新 ${appData.logs[weightDates[0]].weight} kg`;
+      } else {
+        badgeEl.textContent = '尚無上次紀錄';
+      }
+    }
+
+    function addWater(amount) {
+      const todayStr = formatDateStr(new Date());
+      if (!appData.logs[todayStr]) appData.logs[todayStr] = {};
+      const prev = Number(appData.logs[todayStr].water) || 0;
+      const next = Math.max(0, prev + amount);
+      appData.logs[todayStr].water = next;
+      saveData();
+
+      const goal = Number(appData.settings.waterGoal) || 2000;
+      if (amount > 0 && prev < goal && next >= goal) {
+        showToast('太棒了！今日飲水達標 💧✨');
+      } else if (amount > 0) {
+        showToast(`已增加 +${amount}ml 💧`);
+      } else {
+        showToast(`已調整為 ${next}ml`);
+      }
+      refreshAllViews();
+    }
+
+    function saveHomeWeight() {
+      const val = parseFloat(document.getElementById('homeWeightInput').value);
+      if (isNaN(val) || val < 20 || val > 200) {
+        showToast('請輸入正確的體重數值 (kg)');
+        return;
+      }
+      const todayStr = formatDateStr(new Date());
+      if (!appData.logs[todayStr]) appData.logs[todayStr] = {};
+      appData.logs[todayStr].weight = Math.round(val * 10) / 10;
+      saveData();
+      refreshAllViews();
+      showToast(`已儲存體重 ${val.toFixed(1)} kg ⚖️`);
+    }
+
+    function quickTogglePeriod(type) {
+      const todayStr = formatDateStr(new Date());
+      if (type === 'start') {
+        if (!appData.logs[todayStr]) appData.logs[todayStr] = {};
+        appData.logs[todayStr].isPeriod = true;
+        if (!appData.logs[todayStr].flow) appData.logs[todayStr].flow = 'medium';
+        saveData();
+        showToast('已紀錄今天月經來了 🩸');
+      } else {
+        if (appData.logs[todayStr]) {
+          appData.logs[todayStr].isPeriod = false;
+        }
+        saveData();
+        showToast('已紀錄月經結束 ✨');
+      }
+      refreshAllViews();
+    }
+
+    // ====== 6. 月曆渲染 ======
+    function changeMonth(delta) {
+      currentViewMonth += delta;
+      if (currentViewMonth < 0) { currentViewMonth = 11; currentViewYear--; }
+      if (currentViewMonth > 11) { currentViewMonth = 0; currentViewYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      document.getElementById('calendarMonthLabel').textContent = `${currentViewYear}年 ${currentViewMonth + 1}月`;
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const pred = calculatePredictions();
+      const firstDay = new Date(currentViewYear, currentViewMonth, 1).getDay();
+      const daysInMonth = new Date(currentViewYear, currentViewMonth + 1, 0).getDate();
+      const todayStr = formatDateStr(new Date());
+
+      for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += `<div class="h-14"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = formatDateStr(new Date(currentViewYear, currentViewMonth, d));
+        const log = appData.logs[ds];
+        const isToday = ds === todayStr;
+        const isPeriod = log && log.isPeriod;
+        const isPredicted = !isPeriod && pred.predictedPeriodSet.has(ds);
+        const isOv = pred.ovulationSet.has(ds);
+        const isFertile = !isPeriod && !isPredicted && pred.fertileSet.has(ds);
+
+        let cls = 'h-14 rounded-2xl flex flex-col items-center justify-center relative active:scale-95 transition cursor-pointer ';
+        if (isPeriod) cls += 'bg-sakura-400 text-white shadow-sm';
+        else if (isPredicted) cls += 'predicted-period text-sakura-600';
+        else if (isFertile) cls += 'bg-lavender/80 text-lavenderText';
+        else cls += 'bg-sakura-50 text-sakura-text hover:bg-sakura-100';
+
+        if (isToday && !isPeriod) cls += ' ring-2 ring-sakura-500';
+
+        let badge = '';
+        if (isOv && !isPeriod) badge = `<span class="text-xs leading-none mt-0.5">💜</span>`;
+        else if (log && log.mood) {
+          const mm = { happy: '😊', love: '🥰', tired: '😴', sad: '😢', angry: '😤' };
+          badge = `<span class="text-xs leading-none mt-0.5">${mm[log.mood] || ''}</span>`;
+        } else if (isToday) {
+          badge = `<span class="text-[10px] font-bold leading-none mt-0.5 text-sakura-600">今天</span>`;
+        }
+
+        grid.innerHTML += `
+          <button type="button" onclick="openDayModal('${ds}')" class="${cls}">
+            <span class="text-lg font-bold leading-none">${d}</span>
+            ${badge}
+          </button>`;
+      }
+    }
+
+    // ====== 7. 統計與設定渲染 ======
+    function renderStats() {
+      const pred = calculatePredictions();
+      document.getElementById('statAvgCycle').textContent = pred.avgCycle;
+      document.getElementById('statAvgPeriod').textContent = pred.avgPeriod;
+
+      renderWeightChart();
+      renderWaterHistory();
+
+      const listEl = document.getElementById('historyList');
+      listEl.innerHTML = '';
+      if (pred.blocks.length === 0) {
+        listEl.innerHTML = `<p class="text-center py-4 text-sakura-muted text-base">尚無歷史經期紀錄 🐾</p>`;
+      } else {
+        const rev = [...pred.blocks].reverse();
+        rev.forEach((b, idx) => {
+          let gapText = '首次 / 進行中';
+          if (idx < rev.length - 1) {
+            const gap = diffDays(parseDateStr(rev[idx + 1].start), parseDateStr(b.start));
+            gapText = `周期 ${gap} 天`;
+          }
+          listEl.innerHTML += `
+            <div class="bg-sakura-50 rounded-2xl p-3.5 flex items-center justify-between border border-sakura-200/70">
+              <div>
+                <p class="text-base font-bold text-sakura-text">${formatDisplayDate(b.start)} ～ ${formatDisplayDate(b.end)}</p>
+                <p class="text-sm text-sakura-muted">${gapText}</p>
+              </div>
+              <span class="bg-white px-3 py-1.5 rounded-xl border border-sakura-200 text-sakura-600 font-extrabold">${b.days} 天</span>
+            </div>`;
+        });
+      }
+
+      document.getElementById('settingCycleLength').value = appData.settings.cycleLength;
+      document.getElementById('settingCycleVal').textContent = appData.settings.cycleLength;
+      document.getElementById('settingPeriodLength').value = appData.settings.periodLength;
+      document.getElementById('settingPeriodVal').textContent = appData.settings.periodLength;
+      document.getElementById('settingWaterGoal').value = appData.settings.waterGoal;
+      document.getElementById('settingWaterVal').textContent = appData.settings.waterGoal;
+    }
+
+    function renderWeightChart() {
+      const container = document.getElementById('weightChartContainer');
+      const today = new Date();
+      const pts = [];
+
+      for (let i = 13; i >= 0; i--) {
+        const d = addDays(today, -i);
+        const ds = formatDateStr(d);
+        const log = appData.logs[ds];
+        if (log && log.weight !== undefined && log.weight !== '') {
+          pts.push({ label: `${d.getMonth() + 1}/${d.getDate()}`, val: Number(log.weight) });
+        }
+      }
+
+      if (pts.length < 2) {
+        container.innerHTML = `<p class="text-center py-5 text-sakura-muted bg-sakura-50 rounded-2xl text-sm">再多紀錄幾筆體重，就會出現趨勢折線圖囉 🐾</p>`;
+        return;
+      }
+
+      const vals = pts.map(p => p.val);
+      const minW = Math.floor(Math.min(...vals) - 0.5);
+      const maxW = Math.ceil(Math.max(...vals) + 0.5);
+      const range = Math.max(1, maxW - minW);
+      document.getElementById('weightChartRangeLabel').textContent = `${minW}–${maxW} kg`;
+
+      const w = 320, h = 148, padL = 34, padR = 16, padT = 18, padB = 26;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+
+      const coords = pts.map((p, idx) => ({
+        x: padL + (idx / (pts.length - 1)) * plotW,
+        y: padT + (1 - (p.val - minW) / range) * plotH,
+        ...p
+      }));
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${padT + plotH} L${coords[0].x.toFixed(1)},${padT + plotH} Z`;
+      const dots = coords.map(c => `
+        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#F46B84" stroke="#FFFFFF" stroke-width="2"/>
+        <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" font-size="10" fill="#4A2C1C" text-anchor="middle" font-weight="bold">${c.val}</text>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">
+          <defs>
+            <linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF8DA1" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#FF8DA1" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="#FFE0EB" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#FFE0EB"/>
+          <text x="${padL - 6}" y="${padT + 4}" font-size="10" fill="#856256" text-anchor="end">${maxW}</text>
+          <text x="${padL - 6}" y="${padT + plotH + 4}" font-size="10" fill="#856256" text-anchor="end">${minW}</text>
+          <path d="${areaPath}" fill="url(#wGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#FF8DA1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}
+          <text x="${coords[0].x.toFixed(1)}" y="${h - 6}" font-size="10" fill="#856256" text-anchor="middle">${coords[0].label}</text>
+          <text x="${coords[coords.length - 1].x.toFixed(1)}" y="${h - 6}" font-size="10" fill="#856256" text-anchor="middle">${coords[coords.length - 1].label}</text>
+        </svg>`;
+    }
+
+    function renderWaterHistory() {
+      const container = document.getElementById('waterHistoryBars');
+      const goal = Number(appData.settings.waterGoal) || 2000;
+      const today = new Date();
+      let metCount = 0;
+      let html = '';
+
+      for (let i = 6; i >= 0; i--) {
+        const d = addDays(today, -i);
+        const ds = formatDateStr(d);
+        const amt = (appData.logs[ds] && Number(appData.logs[ds].water)) || 0;
+        const pct = Math.min(100, Math.round((amt / goal) * 100));
+        const isMet = amt >= goal;
+        if (isMet) metCount++;
+
+        const barCls = isMet ? 'bg-water-400' : (amt > 0 ? 'bg-water-300/70' : 'bg-sakura-100');
+        const label = i === 0 ? '今' : `${d.getDate()}`;
+        html += `
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <span class="text-[11px] font-bold ${isMet ? 'text-water-600' : 'text-sakura-muted'}">${isMet ? '✓' : (amt > 0 ? `${(amt/1000).toFixed(1)}L` : '-')}</span>
+            <div class="w-full max-w-[28px] h-16 bg-water-50 rounded-full overflow-hidden flex items-end border border-water-100">
+              <div class="w-full ${barCls} rounded-full transition-all" style="height: ${Math.max(amt > 0 ? 12 : 0, pct)}%"></div>
+            </div>
+            <span class="text-xs font-bold text-sakura-muted">${label}</span>
+          </div>`;
+      }
+
+      container.innerHTML = html;
+      document.getElementById('waterRateLabel').textContent = `${Math.round((metCount / 7) * 100)}%`;
+    }
+
+    function updateSettingLabel(type) {
+      if (type === 'cycle') document.getElementById('settingCycleVal').textContent = document.getElementById('settingCycleLength').value;
+      if (type === 'period') document.getElementById('settingPeriodVal').textContent = document.getElementById('settingPeriodLength').value;
+      if (type === 'water') document.getElementById('settingWaterVal').textContent = document.getElementById('settingWaterGoal').value;
+    }
+
+    function saveSettings() {
+      appData.settings.cycleLength = Number(document.getElementById('settingCycleLength').value);
+      appData.settings.periodLength = Number(document.getElementById('settingPeriodLength').value);
+      appData.settings.waterGoal = Number(document.getElementById('settingWaterGoal').value);
+      saveData();
+      refreshAllViews();
+      showToast('設定已更新 🐾');
+    }
+
+    // ====== 8. 彈窗與分頁切換 ======
+    function openDayModal(dateStr) {
+      editingDateStr = dateStr;
+      const d = parseDateStr(dateStr);
+      document.getElementById('modalDateTitle').textContent = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+
+      const existing = appData.logs[dateStr] || {};
+      document.getElementById('modalIsPeriod').checked = !!existing.isPeriod;
+      document.getElementById('modalNote').value = existing.note || '';
+      document.getElementById('modalWater').value = (existing.water !== undefined && existing.water !== '') ? existing.water : '';
+      document.getElementById('modalWeight').value = (existing.weight !== undefined && existing.weight !== '') ? existing.weight : '';
+
+      modalSelections = {
+        flow: existing.flow || 'medium',
+        pain: existing.pain || 'none',
+        mood: existing.mood || ''
+      };
+      updateOptionButtons();
+      toggleFlowSection();
+      document.getElementById('dayModal').classList.remove('hidden');
+    }
+
+    function closeDayModal() {
+      document.getElementById('dayModal').classList.add('hidden');
+    }
+
+    function toggleFlowSection() {
+      const checked = document.getElementById('modalIsPeriod').checked;
+      document.getElementById('modalFlowSection').classList.toggle('hidden', !checked);
+    }
+
+    function selectOption(group, val) {
+      if (group === 'mood' && modalSelections.mood === val) modalSelections.mood = '';
+      else modalSelections[group] = val;
+      updateOptionButtons();
+    }
+
+    function updateOptionButtons() {
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        const g = btn.dataset.group, v = btn.dataset.val;
+        const active = modalSelections[g] === v;
+        if (active) {
+          btn.classList.add('bg-sakura-200', 'border-sakura-400', 'text-sakura-600');
+          btn.classList.remove('border-sakura-200');
+        } else {
+          btn.classList.remove('bg-sakura-200', 'border-sakura-400', 'text-sakura-600');
+          btn.classList.add('border-sakura-200');
+        }
+      });
+    }
+
+    function saveDayLog() {
+      const isPeriod = document.getElementById('modalIsPeriod').checked;
+      const note = document.getElementById('modalNote').value.trim();
+      const wRaw = document.getElementById('modalWater').value;
+      const wtRaw = document.getElementById('modalWeight').value;
+      const waterVal = wRaw !== '' ? Math.max(0, Number(wRaw)) : undefined;
+      const weightVal = wtRaw !== '' ? Math.round(parseFloat(wtRaw) * 10) / 10 : undefined;
+
+      if (!isPeriod && !modalSelections.mood && !note && waterVal === undefined && weightVal === undefined) {
+        delete appData.logs[editingDateStr];
+      } else {
+        appData.logs[editingDateStr] = {
+          isPeriod,
+          flow: isPeriod ? modalSelections.flow : '',
+          pain: isPeriod ? modalSelections.pain : '',
+          mood: modalSelections.mood,
+          note,
+          water: waterVal,
+          weight: weightVal
+        };
+      }
+      saveData();
+      closeDayModal();
+      refreshAllViews();
+      showToast('已儲存當日紀錄 💖');
+    }
+
+    function openInstallModal() { document.getElementById('installModal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('installModal').classList.add('hidden'); }
+    function openConfirmModal() { document.getElementById('confirmModal').classList.remove('hidden'); }
+    function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); }
+
+    function executeClearData() {
+      appData.logs = {};
+      saveData();
+      closeConfirmModal();
+      refreshAllViews();
+      showToast('已清除所有紀錄');
+    }
+
+    function switchTab(tab) {
+      ['home', 'calendar', 'stats'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          nav.classList.add('text-sakura-500', 'font-bold');
+          nav.classList.remove('text-sakura-muted', 'font-medium');
+        } else {
+          nav.classList.remove('text-sakura-500', 'font-bold');
+          nav.classList.add('text-sakura-muted', 'font-medium');
+        }
+      });
+      const titles = { home: '女性日記', calendar: '周期月曆', stats: '統計與設定' };
+      document.getElementById('headerTitle').textContent = titles[tab];
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'stats') renderStats();
+      if (tab === 'home') renderHome();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function refreshAllViews() {
+      renderHome();
+      renderCalendar();
+      renderStats();
+    }
+
+    // 啟動初始化
+    window.onload = function () {
+      generateAppIcon();
+      loadData();
+      refreshAllViews();
+    };
+  </script>
+</body>
+</html>
